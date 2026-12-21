@@ -44,7 +44,11 @@ input.onButtonPressed(Button.A, function () {
         basic.showNumber(setHour)
     } else {
         basic.showString(formatTime(nowSeconds()))
-        basic.clearScreen()
+        // A+B can enter set mode while the time is still scrolling.
+        // Don't wipe what set mode is showing.
+        if (!(setting)) {
+            basic.clearScreen()
+        }
     }
     busy = false
 })
