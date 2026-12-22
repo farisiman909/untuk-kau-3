@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buku fizik 3D interaktif</title>
+<meta name="claude:search" content="Buku fizik 3D interaktif Tingkatan 4 KSSM, Bab 2 Daya dan Gerakan I, dalam Bahasa Melayu. Pelajar menyelak buku pop-up, mengubah jisim, halaju dan daya dengan gelangsar, memainkan eksperimen, membaca nilai langsung dan menjawab soalan. Latar kuning ujian perlanggaran dengan model 3D. Interactive physics textbook, force and motion simulator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--stage:light-dark(#ffcb1f,#c99a00);--bg:light-dark(#fff,#1c1c1b);--ink:light-dark(#171717,#f3f1ea);--soft:light-dark(#f1f0ec,#2b2b29);--line:light-dark(#cfcdc6,#4a4945);--mute:light-dark(#55534d,#b9b6ac);--blue:light-dark(#1650d8,#8fb0ff);--red:light-dark(#c9240f,#ff8b78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;display:grid;grid-template:minmax(0,46%) minmax(0,1fr)/minmax(0,1fr);overflow:hidden}
+#stage{position:relative;background:var(--stage);color:#171717;overflow:hidden}
+#stage canvas{position:absolute;inset:0;display:block;cursor:grab}
+#stage>p{position:absolute;margin:0;left:16px;right:16px;pointer-events:none}
+#wait{top:45%;text-align:center;font-weight:600}
+#msg{top:12px;font:600 20px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
+#bar{position:absolute;left:12px;right:12px;bottom:10px;display:flex;gap:8px;align-items:center}
+#bar input{flex:1;accent-color:#171717}
+button{font:600 16px/1.2 Barlow,"Segoe UI",sans-serif;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:none;color:inherit;border-radius:4px;cursor:pointer}
+#bar button{border-color:#171717;background:#fff;color:#171717}
+#bar #play{background:#171717;color:#fff;min-width:92px}
+#bar [aria-pressed=true]{background:#171717;color:#fff}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{overflow-y:auto;padding:0 max(18px,3vw) 32px}
+nav{display:flex;position:sticky;top:0;background:var(--bg);z-index:1;margin:0 -6px;border-bottom:2px solid var(--ink)}
+nav a{flex:1;display:grid;place-items:center;min-height:46px;color:var(--mute);text-decoration:none;font:600 19px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+h1{font:700 clamp(34px,4vw,46px)/1.02 "Barlow Condensed","Arial Narrow",sans-serif;margin:20px 0 8px;text-wrap:balance}
+h2{font:700 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:28px 0 8px}
+main p{margin:0 0 12px;max-width:66ch}
+label{display:grid;grid-template-columns:1fr auto;gap:0 12px;margin:10px 0;font-weight:500}
+label output{font-weight:600;font-variant-numeric:tabular-nums}
+label input,label select{grid-column:1/-1;width:100%;min-height:32px;accent-color:var(--blue)}
+label select{min-height:44px;font:500 16px Barlow,sans-serif;padding:0 10px;background:var(--bg);color:var(--ink);border:2px solid var(--ink);border-radius:4px}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0 0;background:var(--soft);padding:6px 14px}
+dl div{padding:8px 0}dt{font-size:15px;color:var(--mute)}
+dd{margin:0;font:700 28px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+#eq{list-style:none;margin:0;padding:0;font:600 23px/1.5 "Barlow Condensed","Arial Narrow",sans-serif}
+#notes{margin:0;padding-left:20px}#notes li{margin-bottom:8px}
+#opts{display:grid;gap:8px}#opts button{text-align:left;font-weight:500}
+#opts .ok{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+#opts .no{border-color:var(--red);color:var(--red)}
+#fb{min-height:3em;margin-top:10px}
+#turn{display:flex;justify-content:space-between;gap:8px;margin-top:20px}
+#turn button:disabled{opacity:.35;cursor:default}
+small{display:block;font-size:14px;color:var(--mute);margin-top:20px}
+@media(min-width:820px){body{grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(360px,34vw,480px)}#msg{top:20px;left:24px;font-size:26px}#bar{left:24px;right:24px;bottom:20px}}
+</style>
+</head>
+<body>
+<section id="stage" aria-label="Eksperimen 3D">
+  <p id="wait">Memuatkan model 3D…</p>
+  <p id="msg" role="status"></p>
+  <div id="bar">
+    <button id="play">Main</button>
+    <input id="time" type="range" min="0" max="1000" value="0" aria-label="Masa eksperimen">
+    <button id="slow" aria-pressed="false" title="Main pada seperempat kelajuan">Perlahan ¼×</button>
+  </div>
+</section>
+<main>
+  <nav aria-label="Subtopik"></nav>
+  <h1></h1>
+  <p id="lead"></p>
+  <div id="ctl"></div>
+  <dl id="read"></dl>
+  <h2>Rumus</h2><ul id="eq"></ul>
+  <h2>Ingat</h2><ul id="notes"></ul>
+  <h2>Uji diri</h2><p id="ask"></p><div id="opts"></div><p id="fb" role="status"></p>
+  <div id="turn"><button id="prev">Selak balik</button><button id="next">Selak seterusnya</button></div>
+  <small>Fizik Tingkatan 4 KSSM, Bab 2: Daya dan Gerakan I. Seret buku untuk memusingkan pandangan, cubit atau skrol untuk zum. Model dipermudah: saiz objek tidak mengikut skala.</small>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), G=9.81, clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const f=(v,d=2)=>{const s=v.toFixed(d);return (+s===0?(0).toFixed(d):s).replace('-','−')};
+const RED='#e0301e',BLUE='#1650d8',INK='#171717',WHITE='#e4e2da',STEEL='#9aa0a6',YEL='#ffcb1f';
+const PLANET={Bumi:[9.81,'#2f74d0'],Bulan:[1.62,'#b9b7b0'],Marikh:[3.71,'#c8552d'],Musytari:[24.79,'#d6a873']};
+
+/* ---------- alat binaan 3D ---------- */
+const mat=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:.65,...o});
+const mesh=(g,geo,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,typeof m==='string'?mat(m):m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+const box=(g,w,h,d,c,x,y,z)=>mesh(g,new THREE.BoxGeometry(w,h,d),c,x,y,z);
+const cyl=(g,r,h,c,x,y,z)=>mesh(g,new THREE.CylinderGeometry(r,r,h,28),c,x,y,z);
+const wheel=(g,r,x,y,z)=>{const o=cyl(g,r,.22,INK,x,y,z);o.rotation.x=Math.PI/2;const h=cyl(g,r*.45,.24,STEEL,x,y,z);h.rotation.x=Math.PI/2};
+const group=(g,x=0,y=0,z=0)=>{const o=new THREE.Group();o.position.set(x,y,z);g.add(o);return o};
+function tex(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return{x:c.getContext('2d'),t,w,h}}
+// Cakera sasaran ujian perlanggaran
+function target(g,r,x,y,z){
+  const c=tex(128,128),k=c.x;k.fillStyle=YEL;k.fillRect(0,0,128,128);k.fillStyle=INK;
+  k.fillRect(0,0,64,64);k.fillRect(64,64,64,64);
+  const o=mesh(g,new THREE.CircleGeometry(r,32),new THREE.MeshStandardMaterial({map:c.t,roughness:.6}),x,y,z);o.castShadow=false;return o}
+function label(g,color,size=.8){
+  const c=tex(512,96),s=new THREE.Sprite(new THREE.SpriteMaterial({map:c.t,depthTest:false}));
+  s.scale.set(size*512/96,size,1);s.renderOrder=5;g.add(s);let was;
+  s.write=t=>{if(t===was)return;was=t;const k=c.x;k.clearRect(0,0,512,96);k.font='700 60px "Barlow Condensed","Arial Narrow",sans-serif';k.textAlign='center';k.textBaseline='middle';
+    k.lineJoin='round';k.lineWidth=14;k.strokeStyle='#fff';k.strokeText(t,256,50);k.fillStyle=color;k.fillText(t,256,50);c.t.needsUpdate=true};
+  return s}
+// Anak panah vektor: panjang bertanda sepanjang paksi x (atau y jika tegak)
+function arrow(g,color,tegak){
+  const o=group(g),b=group(o),rod=cyl(b,.08,1,color,0,.5,0),tip=mesh(b,new THREE.ConeGeometry(.22,.45,20),color);
+  const tag=label(o,color);
+  o.set=(len,text)=>{o.visible=Math.abs(len)>.02;if(!o.visible)return;const L=Math.max(.5,Math.abs(len)),s=Math.sign(len);
+    b.rotation.z=tegak?(s>0?0:Math.PI):-s*Math.PI/2;rod.scale.y=L-.4;rod.position.y=(L-.4)/2;tip.position.y=L-.22;
+    tag.position.set(tegak?1.2:s*L/2,tegak?s*L*.7:.45,0);tag.write(text)};
+  return o}
+function trolley(g,color){
+  const o=group(g);box(o,1.8,.42,1.3,color,0,.5,0);
+  for(const x of[-.6,.6])for(const z of[-.62,.62])wheel(o,.24,x,.24,z);
+  target(o,.17,0,.5,.66);return o}
+const track=(g,w=15)=>{box(g,w,.1,2,STEEL,0,.05,0);return .1};
+function ruler(g,x0,sc,n,step,z=1.5){const T=tex(1700,96),k=T.x,W=n*sc+.8;k.fillStyle=YEL;k.fillRect(0,0,1700,96);k.fillStyle=INK;k.font='700 44px "Barlow Condensed","Arial Narrow",sans-serif';k.textAlign='center';
+  for(let i=0;i<=n;i++){const X=(i*sc+.4)/W*1700;k.fillRect(X-2,0,4,i%step?18:34);if(i%step===0)k.fillText(i===n?i+' m':i,X-(i===n?8:0),80)}
+  const o=mesh(g,new THREE.PlaneGeometry(W,.8),new THREE.MeshStandardMaterial({map:T.t}),x0+n*sc/2,.03,z);o.rotation.x=-Math.PI/2;o.castShadow=false}
+function board(g,w,h,y,z){const T=tex(1400,Math.round(1400*h/w));box(g,w+.2,h+.2,.12,INK,0,y,z-.08);
+  mesh(g,new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:T.t}),0,y,z).castShadow=false;
+  for(const x of[-w/2+.6,w/2-.6])box(g,.16,y,.16,INK,x,y/2,z-.12);return T}
+
+/* ---------- kandungan dan fizik: at(p,t) ialah fungsi tertutup bagi masa ---------- */
+const S=[
+{id:'gerakan-linear',t:'Gerakan linear',
+ lead:'Troli bergerak di sepanjang garis lurus. Tetapkan halaju awal dan pecutan, kemudian lihat jarak antara titik yang ditinggalkan setiap 0.5 s.',
+ p:{u:2,a:.5},c:[{k:'u',l:'Halaju awal, u',a:0,b:6,s:.5,u:'m s⁻¹'},{k:'a',l:'Pecutan, a',a:-2,b:2,s:.25,u:'m s⁻²'}],
+ end(p){let t=0;while(t<12){t+=.005;const s=p.u*t+p.a*t*t/2;if(s>=20||s<0)break}return t},
+ at(p,t){const v=p.u+p.a*t,s=clamp(p.u*t+p.a*t*t/2,0,20),tb=p.a<0?-p.u/p.a:Infinity;
+  return{v,s,d:t>tb?p.u*tb-s:s,
+   m:p.u===0&&p.a<=0?'Troli pegun: tetapkan halaju atau pecutan positif':v<-1e-9?'Berpatah balik: sesaran berkurang, jarak terus bertambah':p.a<0?'Nyahpecutan: halaju semakin berkurang':p.a>0?'Pecutan: jarak antara titik semakin besar':'Halaju malar: jarak antara titik sama'}},
+ read:(p,s,t)=>[['Masa, t',f(t)+' s'],['Halaju, v',f(s.v)+' m s⁻¹'],['Sesaran, s',f(s.s)+' m'],['Jarak dilalui',f(s.d)+' m']],
+ build(g){const y=track(g);ruler(g,-7,.7,20,5);const c=trolley(g,WHITE),v=arrow(g,BLUE),dots=[];
+  for(let i=0;i<=24;i++){const d=cyl(g,.09,.04,RED,0,.13,.85);dots.push(d)}
+  return(p,s,t)=>{const X=-7+s.s*.7;c.position.set(X,y,0);v.position.set(X,1.7,0);v.set(s.v*.45,'v = '+f(s.v,1)+' m s⁻¹');
+   dots.forEach((d,i)=>{d.visible=i*.5<=t+1e-6;d.position.x=-7+this.at(p,i*.5).s*.7})}},
+ eq:['v = u + at','s = ½(u + v)t','s = ut + ½at²','v² = u² + 2as'],
+ n:['Sesaran ialah kuantiti vektor. Jarak ialah kuantiti skalar.','Pecutan ialah kadar perubahan halaju. Unitnya m s⁻².','Rumus ini sah hanya apabila pecutan seragam.'],
+ q:['Sebuah kereta memecut seragam dari 10 m s⁻¹ ke 30 m s⁻¹ dalam 5 s. Berapakah sesarannya?',['100 m','150 m','200 m'],0,'s = ½(u + v)t = ½(10 + 30)(5) = 100 m.']},
+
+{id:'graf-gerakan',t:'Graf gerakan linear',
+ lead:'Gerakan ini ada tiga peringkat, 3 s setiap satu. Ubah pecutan setiap peringkat dan lihat ketiga-tiga graf berubah serentak.',
+ p:{a1:1,a2:0,a3:-1},c:[1,2,3].map(i=>({k:'a'+i,l:`Pecutan ${i*3-3} s hingga ${i*3} s`,a:-1.5,b:1.5,s:.25,u:'m s⁻²'})),
+ end:()=>9,
+ at(p,t){let v=0,s=0,a=0;for(let i=0;i<3;i++){const d=clamp(t-3*i,0,3);if(d>0||i===0){a=p['a'+(i+1)];s+=v*d+a*d*d/2;v+=a*d}}
+  return{a,v,s,m:a===0?(Math.abs(v)<1e-9?'Pegun: graf s–t mendatar':'Halaju malar: graf s–t garis condong, graf v–t mendatar'):a*v>=0?'Halaju bertambah: graf s–t semakin curam':'Halaju berkurang: graf s–t semakin landai'}},
+ read:(p,s,t)=>[['Masa, t',f(t)+' s'],['Pecutan, a',f(s.a)+' m s⁻²'],['Halaju, v',f(s.v)+' m s⁻¹'],['Sesaran, s',f(s.s)+' m']],
+ build(g){const y=track(g),c=trolley(g,WHITE),v=arrow(g,BLUE),B=board(g,14.4,4.2,3.1,-2.2),k=B.x;
+  return(p,s,t)=>{const N=90,A=[...Array(N+1)].map((_,i)=>this.at(p,i*.1)),ss=A.map(o=>o.s),lo=Math.min(0,...ss),hi=Math.max(lo+8,...ss),X=-6+12*(s.s-lo)/(hi-lo);
+   c.position.set(X,y,0);v.position.set(X,1.5,.6);v.set(s.v*.35,'v = '+f(s.v,1));
+   k.fillStyle='#fff';k.fillRect(0,0,B.w,B.h);
+   [['s','Sesaran, s (m)',INK],['v','Halaju, v (m s⁻¹)',BLUE],['a','Pecutan, a (m s⁻²)',RED]].forEach(([q,name,col],j)=>{
+    const x0=45+j*460,w=390,top=80,h=B.h-120,vals=A.map(o=>o[q]),m=Math.max(1,...vals),n=Math.min(0,...vals),Y=z=>top+h-(z-n)/(m-n)*h,Xx=z=>x0+z/9*w;
+    k.font='600 34px Barlow,sans-serif';k.fillStyle=col;k.textAlign='left';k.fillText(name,x0,44);
+    const pts=[];for(let z=0;z<=t+1e-6;z+=.05)pts.push([Xx(z),Y(this.at(p,z)[q])]);
+    if(q==='v'){k.fillStyle='rgba(22,80,216,.2)';k.beginPath();k.moveTo(x0,Y(0));pts.forEach(a=>k.lineTo(...a));k.lineTo(pts[pts.length-1][0],Y(0));k.fill()}
+    k.strokeStyle='#8b8982';k.lineWidth=3;k.beginPath();k.moveTo(x0,top-10);k.lineTo(x0,top+h);k.moveTo(x0,Y(0));k.lineTo(x0+w,Y(0));k.stroke();
+    k.strokeStyle=col;k.lineWidth=8;k.lineJoin='round';k.beginPath();pts.forEach((a,i)=>i?k.lineTo(...a):k.moveTo(...a));k.stroke();
+    const e=pts[pts.length-1];k.fillStyle=col;k.beginPath();k.arc(e[0],e[1],11,0,7);k.fill()});
+   B.t.needsUpdate=true}},
+ eq:['Kecerunan graf s–t = halaju','Kecerunan graf v–t = pecutan','Luas di bawah graf v–t = sesaran'],
+ n:['Garis mendatar pada graf s–t bermaksud objek pegun.','Garis mendatar pada graf v–t bermaksud halaju malar.','Luas di bawah paksi masa pada graf v–t ialah sesaran ke arah bertentangan.'],
+ q:['Halaju bertambah seragam dari 0 ke 12 m s⁻¹ dalam 4 s, kemudian malar selama 6 s. Berapakah jumlah sesaran?',['72 m','96 m','120 m'],1,'Luas segi tiga ½(4)(12) = 24 m, luas segi empat (6)(12) = 72 m. Jumlah 96 m.']},
+
+{id:'jatuh-bebas',t:'Gerakan jatuh bebas',
+ lead:'Bola besi dan bulu dilepaskan serentak dalam dua tiub. Keluarkan udara, dan kedua-duanya tiba bersama.',
+ p:{env:'vakum',h:8},c:[{k:'env',l:'Keadaan dalam tiub',o:{vakum:'Vakum',udara:'Ada udara'}},{k:'h',l:'Ketinggian, h',a:2,b:10,s:.5,u:'m'}],
+ drop(vt,t){return vt?[vt*vt/G*Math.log(Math.cosh(G*t/vt)),vt*Math.tanh(G*t/vt)]:[G*t*t/2,G*t]},
+ land(vt,h){return vt?vt/G*Math.acosh(Math.exp(h*G/vt/vt)):Math.sqrt(2*h/G)},
+ vt:p=>p.env==='udara'?[60,1.6]:[0,0],
+ end(p){return this.land(this.vt(p)[1],p.h)+.4},
+ at(p,t){const[b,u]=this.vt(p).map(vt=>{const T=this.land(vt,p.h),[d,v]=this.drop(vt,Math.min(t,T));return{y:Math.max(0,p.h-d),v,T,done:t>=T}});
+  return{b,u,m:b.done&&u.done?(p.env==='vakum'?'Tiba serentak: pecutan sama, tidak bergantung pada jisim':'Bulu tiba lewat kerana rintangan udara'):p.env==='vakum'?'Hanya daya graviti bertindak':'Rintangan udara menentang gerakan'}},
+ read:(p,s,t)=>[['Halaju bola',f(s.b.v)+' m s⁻¹'],['Halaju bulu',f(s.u.v)+' m s⁻¹'],['Masa bola jatuh',f(Math.min(t,s.b.T))+' s'],['Masa bulu jatuh',f(Math.min(t,s.u.T))+' s']],
+ build(g,p){const k=.5,R=.35,glass=()=>mat('#cfe6f2',{transparent:true,opacity:.28,roughness:.1,depthWrite:false});
+  for(const x of[-2.2,2.2]){cyl(g,1.25,.2,INK,x,.1,0);const c=cyl(g,1.1,6,glass(),x,3.2,0);c.castShadow=false;cyl(g,1.2,.2,INK,x,6.3,0)}
+  box(g,.3,6,.12,YEL,0,3.2,0);for(let i=0;i<=11;i++)box(g,i%5?.15:.3,.03,.14,INK,0,.2+i*k,0);
+  for(const i of[0,5,10]){const l=label(g,INK,.5);l.position.set(.55,.3+i*k,.2);l.write(i+' m')}
+  const b=mesh(g,new THREE.SphereGeometry(R,32,20),mat('#4a4f55',{metalness:.6,roughness:.3})),u=group(g);
+  const q=mesh(u,new THREE.SphereGeometry(.32,20,12),BLUE);q.scale.set(.5,1.5,.12);cyl(u,.025,1.5,WHITE,0,-.2,.04);
+  const vb=arrow(g,BLUE,true),vu=arrow(g,BLUE,true);
+  return(p,s,t)=>{b.position.set(-2.2,.2+R+s.b.y*k,0);u.position.set(2.2,.2+.5+s.u.y*k,0);
+   const w=p.env==='udara'&&!s.u.done?Math.sin(t*5):0;u.rotation.z=(s.u.done?1.3:.25)+w*.5;u.position.x+=w*.25;
+   vb.position.set(-4,b.position.y+s.b.v*.2,0);vb.set(s.b.done?0:-s.b.v*.2,f(s.b.v,1)+' m s⁻¹');vu.position.set(4,u.position.y+s.u.v*.2,0);vu.set(s.u.done?0:-s.u.v*.2,f(s.u.v,1)+' m s⁻¹')}},
+ eq:['v = u + gt','s = ut + ½gt²','v² = u² + 2gs','g = 9.81 m s⁻²'],
+ n:['Jatuh bebas berlaku apabila objek dipengaruhi oleh daya graviti sahaja.','Dalam jatuh bebas, bola besi dan bulu mempunyai pecutan yang sama.','Untuk objek yang dilontar ke atas, ambil arah ke atas positif dan g = −9.81 m s⁻².'],
+ q:['Sebiji batu dilepaskan dari pegun dan tiba di tanah selepas 2.0 s. Berapakah ketinggian asalnya? Abaikan rintangan udara.',['4.91 m','9.81 m','19.62 m'],2,'s = ½gt² = ½(9.81)(2.0)² = 19.62 m.']},
+
+{id:'inersia',t:'Inersia',
+ lead:'Lori membrek, tetapi kotak di atasnya cenderung untuk terus bergerak. Pilih neraca inersia untuk melihat kesan jisim.',
+ p:{exp:'lori',v:6,tali:'tidak',m:.4},c:[{k:'exp',l:'Eksperimen',o:{lori:'Lori membrek',neraca:'Neraca inersia'}},{k:'v',l:'Halaju lori',a:2,b:8,s:.5,u:'m s⁻¹',if:p=>p.exp==='lori'},{k:'tali',l:'Kotak diikat',o:{tidak:'Tidak',ya:'Ya'},if:p=>p.exp==='lori'},{k:'m',l:'Jisim beban',a:.1,b:1,s:.1,u:'kg',if:p=>p.exp==='neraca'}],
+ end:p=>p.exp==='lori'?6:12,
+ at(p,t){
+  if(p.exp==='neraca'){const T=2*Math.PI*Math.sqrt((.2+p.m)/20);return{T,x:Math.cos(2*Math.PI*t/T),n:Math.floor(t/T),m:'Jisim lebih besar, inersia lebih besar, tempoh ayunan lebih panjang'}}
+  // Brek 8 m/s², geseran lantai pada kotak 2 m/s², ruang 2 m sebelum dinding kabin
+  const q=Math.max(0,t-1),go=(a)=>{const e=Math.min(q,p.v/a);return[p.v*Math.min(t,1)+p.v*e-a*e*e/2,p.v-(t>1?a*e:0)]},[L,vL]=go(8);
+  if(p.tali==='ya')return{L,vL,K:L,vK:vL,m:t<1?'Lori dan kotak bergerak bersama':'Tali mengenakan daya, kotak berhenti bersama lori'};
+  const[K,vK]=go(2),hit=K-L>=2-1e-9;
+  return{L,vL,K:hit?L+2:K,vK:hit?vL:vK,m:t<1?'Lori dan kotak bergerak bersama':hit?'Kotak menghentam dinding kabin':vK>1e-9?'Inersia: kotak terus bergerak ke hadapan':'Kotak berhenti selepas menggelongsor'}},
+ read:(p,s,t)=>p.exp==='neraca'?[['Tempoh, T',f(s.T)+' s'],['Ayunan lengkap',s.n],['Jisim beban',f(p.m,1)+' kg'],['Masa',f(t)+' s']]:[['Halaju lori',f(s.vL)+' m s⁻¹'],['Halaju kotak',f(s.vK)+' m s⁻¹'],['Gelongsoran kotak',f(s.K-s.L)+' m'],['Masa',f(t)+' s']],
+ build(g,p){
+  if(p.exp==='neraca'){box(g,1,1.6,2.6,INK,-5,.8,0);const tray=group(g);box(tray,2,.14,1.9,STEEL,0,1.3,0);const load=cyl(tray,.45,1,RED,0,1.37,0);
+   const bl=[-.7,.7].map(z=>box(g,1,.45,.06,'#6d7278',0,1.3,z)),l=label(tray,INK);
+   return(p,s)=>{const z=s.x*1.1;tray.position.set(0,0,z);load.scale.y=.4+p.m*1.4;load.position.y=1.37+load.scale.y/2;l.position.set(0,2+load.scale.y,0);l.write(f(p.m,1)+' kg');
+    bl.forEach((b,i)=>{const a=[-4.5,i?.7:-.7],c=[-1,(i?.7:-.7)+z],dx=c[0]-a[0],dz=c[1]-a[1];b.position.set((a[0]+c[0])/2,1.3,(a[1]+c[1])/2);b.scale.x=Math.hypot(dx,dz);b.rotation.y=-Math.atan2(dz,dx)})}}
+  const y=track(g),k=.75,o=group(g,0,y,0);box(o,4.4,.2,1.6,INK,0,.6,0);box(o,1.2,1.5,1.6,RED,2.6,1.25,0);box(o,.5,.55,1.62,'#cfe6f2',2.96,1.5,0);box(o,.1,1,1.6,STEEL,1.95,1.2,0);
+  for(const x of[-1.4,-.7,2.5])for(const z of[-.75,.75])wheel(o,.34,x,.34,z);target(o,.3,2.35,1.15,.82);
+  const b=group(g,0,y+.7,0);box(b,1.2,1.1,1.1,'#d8a25c',0,.55,0);target(b,.3,0,.55,.56);
+  if(p.tali==='ya')for(const x of[-.3,.3])box(b,.1,1.16,1.18,BLUE,x,.56,0);
+  const vL=arrow(g,RED),vK=arrow(g,BLUE);
+  return(p,s)=>{o.position.x=-5.2+s.L*k;b.position.x=-5.4+s.K*k;vL.position.set(o.position.x+2.6,2.9,0);vL.set(s.vL*.3,'lori '+f(s.vL,1));vK.position.set(b.position.x,2.4,0);vK.set(s.vK*.3,'kotak '+f(s.vK,1))}},
+ eq:['Inersia bertambah apabila jisim bertambah'],
+ n:['Inersia ialah kecenderungan objek untuk kekal pegun atau terus bergerak dengan halaju malar dalam garis lurus.','Hukum Gerakan Newton Pertama: keadaan itu kekal kecuali ada daya luar bertindak.','Inersia bukan daya, jadi tiada “daya inersia” dalam rajah daya.','Tali pinggang keledar dan tali pengikat muatan mengurangkan kesan buruk inersia.'],
+ q:['Mengapakah penumpang terhumban ke hadapan apabila bas membrek secara mengejut?',['Badan penumpang cenderung untuk terus bergerak','Daya brek menolak penumpang ke hadapan','Berat penumpang bertambah'],0,'Bas berhenti, tetapi inersia menyebabkan badan penumpang cenderung mengekalkan gerakannya.']},
+
+{id:'momentum',t:'Momentum',
+ lead:'Dua troli berlanggar atau meletup berpisah. Halaju setiap troli berubah, tetapi jumlah momentum kekal.',
+ p:{type:'kenyal',m1:2,m2:1,u1:3,u2:0,E:12},c:[{k:'type',l:'Jenis',o:{kenyal:'Perlanggaran kenyal',tak:'Perlanggaran tak kenyal (melekat)',letup:'Letupan'}},{k:'m1',l:'Jisim troli merah, m₁',a:1,b:5,s:1,u:'kg'},{k:'m2',l:'Jisim troli biru, m₂',a:1,b:5,s:1,u:'kg'},{k:'u1',l:'Halaju awal u₁',a:0,b:4,s:.5,u:'m s⁻¹',if:p=>p.type!=='letup'},{k:'u2',l:'Halaju awal u₂',a:-3,b:3,s:.5,u:'m s⁻¹',if:p=>p.type!=='letup'},{k:'E',l:'Tenaga spring',a:4,b:30,s:2,u:'J',if:p=>p.type==='letup'}],
+ after(p){const{m1,m2,u1,u2,E}=p,M=m1+m2;if(p.type==='letup')return[-Math.sqrt(2*E*m2/m1/M),Math.sqrt(2*E*m1/m2/M)];
+  if(p.type==='tak'){const v=(m1*u1+m2*u2)/M;return[v,v]}return[((m1-m2)*u1+2*m2*u2)/M,((m2-m1)*u2+2*m1*u1)/M]},
+ end(p){let t=0;while(t<8){t+=.02;const s=this.at(p,t);if(Math.abs(s.x1)>6.4||Math.abs(s.x2)>6.4)break}return t},
+ at(p,t){const L=p.type==='letup',u=L?[0,0]:[p.u1,p.u2],x=L?[-1.1,1.1]:[-5,1],tc=L?1:u[0]>u[1]?(x[1]-x[0]-2.2)/(u[0]-u[1]):Infinity,w=this.after(p),a=t>=tc,v=a?w:u,q=Math.min(t,tc),r=a?t-tc:0;
+  return{x1:x[0]+u[0]*q+w[0]*r,x2:x[1]+u[1]*q+w[1]*r,v1:v[0],v2:v[1],P:p.m1*v[0]+p.m2*v[1],K:(p.m1*v[0]**2+p.m2*v[1]**2)/2,a,
+   m:tc===Infinity?'Tidak berlanggar: u₁ mesti lebih besar daripada u₂':L?(a?'Momentum sama besar, arah bertentangan':'Pegun: jumlah momentum sifar'):!a?'Sebelum perlanggaran':p.type==='tak'?'Selepas: momentum kekal, tenaga kinetik berkurang':'Selepas: momentum dan tenaga kinetik kekal'}},
+ read:(p,s)=>[['Momentum merah',f(p.m1*s.v1)+' kg m s⁻¹'],['Momentum biru',f(p.m2*s.v2)+' kg m s⁻¹'],['Jumlah momentum',f(s.P)+' kg m s⁻¹'],['Tenaga kinetik',f(s.K)+' J']],
+ build(g){const y=track(g),mk=(c,d)=>{const o=trolley(g,c);box(o,.2,.3,.6,INK,d*1,.5,0);o.w=[...Array(5)].map((_,i)=>box(o,1.1,.2,.9,STEEL,0,.82+i*.23,0));return o},a=mk(RED,1),b=mk(BLUE,-1),va=arrow(g,RED),vb=arrow(g,BLUE);
+  return(p,s)=>{a.position.set(s.x1,y,0);b.position.set(s.x2,y,0);a.w.forEach((w,i)=>w.visible=i<p.m1);b.w.forEach((w,i)=>w.visible=i<p.m2);
+   va.position.set(s.x1,1.2+p.m1*.23,0);va.set(s.v1*.4,f(s.v1,1)+' m s⁻¹');vb.position.set(s.x2,Math.abs(s.x2-s.x1)<4?2+Math.max(p.m1,p.m2)*.23:1.2+p.m2*.23,0);vb.set(s.v2*.4,f(s.v2,1)+' m s⁻¹')}},
+ eq:['p = mv','m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂','Letupan: 0 = m₁v₁ + m₂v₂'],
+ n:['Momentum ialah kuantiti vektor. Arah ke kiri diambil sebagai negatif di sini.','Prinsip keabadian momentum sah jika tiada daya luar bertindak pada sistem.','Roket dan sentakan senapang ialah contoh letupan.'],
+ q:['Troli 2 kg bergerak pada 3 m s⁻¹ lalu melekat pada troli 1 kg yang pegun. Berapakah halaju sepunya?',['1 m s⁻¹','2 m s⁻¹','3 m s⁻¹'],1,'(2)(3) + (1)(0) = (2 + 1)v, maka v = 2 m s⁻¹.']},
+
+{id:'daya',t:'Daya',
+ lead:'Tolak kotak dengan daya F. Kotak hanya memecut apabila daya tolakan melebihi daya geseran.',
+ p:{F:20,R:8,m:4},c:[{k:'F',l:'Daya tolakan, F',a:0,b:40,s:1,u:'N'},{k:'R',l:'Geseran maksimum',a:0,b:20,s:1,u:'N'},{k:'m',l:'Jisim, m',a:1,b:10,s:1,u:'kg'}],
+ end(p){const a=this.at(p,0).a;return a?Math.min(8,Math.sqrt(24/a)):3},
+ at(p,t){const R=Math.min(p.F,p.R),net=p.F-R,a=net/p.m;return{R,net,a,v:a*t,s:Math.min(12,a*t*t/2),m:net>0?'Daya tidak seimbang: kotak memecut ke arah daya bersih':p.F?'Daya seimbang: kotak kekal pegun':'Tiada daya tolakan'}},
+ read:(p,s)=>[['Daya bersih',f(s.net,1)+' N'],['Pecutan, a',f(s.a)+' m s⁻²'],['Halaju, v',f(s.v)+' m s⁻¹'],['Sesaran, s',f(s.s)+' m']],
+ build(g){track(g);ruler(g,-6,1,12,2);const b=group(g,0,.1,0),c=box(b,1,1,1,'#d8a25c',0,.5,0),d=target(b,.3,0,.5,.6),F=arrow(g,BLUE),R=arrow(g,RED),l=label(g,INK,.55);
+  return(p,s)=>{const z=.9+p.m*.09,X=-6+s.s;c.scale.setScalar(z);c.position.y=z/2;d.position.set(0,z/2,z/2+.01);b.position.x=X;l.position.set(X,z+1.7,0);l.write(p.m+' kg');
+   F.position.set(X,z+.45,0);F.set(p.F*.1,'F = '+p.F+' N');R.position.set(X-z/2,.35,.2);R.set(-s.R*.1,'geseran '+s.R+' N')}},
+ eq:['F = ma','Daya bersih = daya tolakan − daya geseran','1 N = 1 kg m s⁻²'],
+ n:['Hukum Gerakan Newton Kedua: pecutan berkadar terus dengan daya bersih dan berkadar songsang dengan jisim.','Hukum Gerakan Newton Ketiga: setiap daya tindakan ada daya tindak balas yang sama magnitud dan bertentangan arah, bertindak pada objek yang lain.','Daya bersih sifar bermaksud pegun atau halaju malar.'],
+ q:['Kotak 4 kg ditolak dengan daya 20 N. Geseran ialah 8 N. Berapakah pecutannya?',['2 m s⁻²','3 m s⁻²','5 m s⁻²'],1,'Daya bersih = 20 − 8 = 12 N. a = F/m = 12/4 = 3 m s⁻².']},
+
+{id:'impuls',t:'Impuls dan daya impuls',
+ lead:'Kereta melanggar dinding dan berhenti. Panjangkan masa perlanggaran: impuls sama, tetapi daya pada kereta mengecil.',
+ p:{T:100,v:20,m:1200},c:[{k:'T',l:'Masa perlanggaran, t',a:50,b:300,s:10,u:'ms'},{k:'v',l:'Halaju kereta',a:5,b:25,s:1,u:'m s⁻¹'},{k:'m',l:'Jisim kereta',a:800,b:2000,s:100,u:'kg'}],
+ end:()=>3.6,
+ // Paparan: 1 s menghampiri, 2 s perlanggaran diperlahankan, kemudian berhenti
+ at(p,t){const q=clamp((t-1)/2,0,1),J=p.m*p.v,on=t>=1&&t<3;return{q,J,F:J/(p.T/1000),on,v:p.v*(1-q),gap:Math.max(0,1-t)*p.v*.3,c:p.v*p.T/1000*(q-q*q/2),m:t<1?'Kereta menghampiri dinding':on?'Perlanggaran, dimainkan sangat perlahan':'Berhenti: zon remuk memanjangkan masa perlanggaran'}},
+ read:(p,s)=>[['Impuls (magnitud)',f(s.J,0)+' N s'],['Daya impuls purata',f(s.F/1000,0)+' kN'],['Halaju',f(s.v,1)+' m s⁻¹'],['Masa sentuhan',f(s.q*p.T,0)+' ms']],
+ build(g){const y=track(g);box(g,1,3,3,STEEL,5.5,1.5,0);for(const i of[0,1,2])box(g,.04,.4,3.02,i%2?WHITE:INK,4.98,.6+i*.9,0);
+  const c=group(g,0,y,0);box(c,2.6,.7,1.7,YEL,-1.3,.75,0);const cab=box(c,1.7,.65,1.5,INK,-1.2,1.4,0);box(c,1.5,.45,1.52,'#cfe6f2',-1.2,1.4,0);wheel(c,.38,-1.9,.38,-.8);wheel(c,.38,-1.9,.38,.8);target(c,.28,-1,.78,.86);
+  const hood=group(c),h=box(hood,1.9,.6,1.6,YEL,.95,.7,0);wheel(hood,.38,.8,.38,-.8);wheel(hood,.38,.8,.38,.8);
+  const A=arrow(g,RED),V=arrow(g,BLUE),B=board(g,8,3.6,3.4,-2.6),k=B.x;
+  return(p,s)=>{const cr=Math.min(1.5,s.c*.4);hood.scale.x=(1.9-cr)/1.9;hood.rotation.z=cr*.04;c.position.x=4.98-1.9+cr-s.gap;
+   V.position.set(c.position.x-1.2,2.4,.2);V.set(s.v*.1,'v = '+f(s.v,0)+' m s⁻¹');A.position.set(4.9,1.1,1.6);A.set(s.on?-(.6+5*s.F/1e6):0,f(s.F/1000,0)+' kN');
+   const W=B.w,H=B.h,x0=90,y0=H-80,w=W-150,hh=H-190,Fm=s.J/.05,bx=(T,F)=>[x0,y0-hh*F/Fm,w*T/300,hh*F/Fm];
+   k.fillStyle='#fff';k.fillRect(0,0,W,H);k.setLineDash([16,12]);k.strokeStyle='#8b8982';k.lineWidth=4;k.strokeRect(...bx(50,Fm));k.setLineDash([]);
+   const r=bx(p.T,s.F);k.fillStyle='rgba(224,48,30,.16)';k.fillRect(...r);k.fillStyle=RED;k.fillRect(r[0],r[1],r[2]*s.q,r[3]);k.strokeStyle=RED;k.lineWidth=6;k.strokeRect(...r);
+   k.strokeStyle=INK;k.lineWidth=6;k.beginPath();k.moveTo(x0,70);k.lineTo(x0,y0);k.lineTo(W-40,y0);k.stroke();
+   k.fillStyle=INK;k.font='600 48px Barlow,sans-serif';k.textAlign='left';k.fillText('Daya, F',x0,52);k.fillText('luas = impuls = '+f(s.J,0)+' N s',x0+w*50/300+40,120);k.textAlign='right';k.fillText('Masa (hingga 300 ms)',W-40,H-22);B.t.needsUpdate=true}},
+ eq:['Impuls, J = Ft = mv − mu','Daya impuls, F = (mv − mu) / t'],
+ n:['Daya impuls ialah kadar perubahan momentum. Unit impuls ialah N s atau kg m s⁻¹.','Panjangkan masa untuk mengurangkan daya: beg udara, zon remuk, tilam lompat tinggi.','Pendekkan masa untuk menambah daya: tukul dan paku, lesung dan alu.','Garis putus-putus pada graf menunjukkan perlanggaran 50 ms dengan impuls yang sama.'],
+ q:['Bola 0.4 kg yang bergerak pada 15 m s⁻¹ dihentikan dalam 0.1 s. Berapakah magnitud daya impuls?',['0.6 N','6 N','60 N'],2,'F = (0.4)(15)/0.1 = 60 N.']},
+
+{id:'berat',t:'Berat',
+ lead:'Bawa beban yang sama ke dunia lain. Jisimnya kekal, tetapi bacaan neraca spring berubah.',
+ p:{w:'Bumi',m:5},c:[{k:'w',l:'Tempat',o:Object.fromEntries(Object.entries(PLANET).map(([k,v])=>[k,`${k}, g = ${v[0]} N kg⁻¹`]))},{k:'m',l:'Jisim, m',a:1,b:10,s:.5,u:'kg'}],
+ end:()=>4,
+ at(p,t){const g=PLANET[p.w][0],W=p.m*g;return{g,W,y:W*(1-Math.exp(-1.6*t)*Math.cos(7*t)),m:p.w==='Bumi'?'Di Bumi, 1 kg mempunyai berat 9.81 N':`Di ${p.w}, berat ialah ${f(g/G)} kali berat di Bumi`}},
+ read:(p,s)=>[['Jisim',f(p.m,1)+' kg'],['Berat, W',f(s.W,1)+' N'],['Kekuatan medan, g',f(s.g)+' N kg⁻¹'],['Berat di Bumi',f(p.m*G,1)+' N']],
+ build(g,p){const top=6.4;box(g,2.6,.2,2,INK,-2.6,.1,0);box(g,.24,top,.24,STEEL,-3.4,top/2,0);box(g,2.6,.2,.24,STEEL,-2.3,top,0);
+  const P=mesh(g,new THREE.SphereGeometry(1.7,40,28),mat(PLANET[p.w][1],{roughness:.9}),4,2.1,-1);
+  if(p.w==='Musytari')for(const[y,r]of[[-.7,1.56],[0,1.71],[.6,1.6]]){const b=mesh(g,new THREE.TorusGeometry(r,.07,10,60),'#a86f45',4,2.1+y,-1);b.rotation.x=Math.PI/2}
+  const l=label(g,INK,.8);l.position.set(4,4.4,-1);l.write(p.w);
+  const pts=[];for(let i=0;i<=240;i++){const a=i/240*Math.PI*20;pts.push(new THREE.Vector3(Math.cos(a)*.28,-i/240,Math.sin(a)*.28))}
+  const sp=mesh(g,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),400,.03,6),INK,-1.3,top,0),b=group(g,-1.3,0,0),c=cyl(b,.5,1,RED,0,0,0),hook=cyl(b,.04,.4,INK,0,0,0),d=target(b,.24,0,0,.52),A=arrow(g,BLUE,true),lm=label(g,INK,.55);
+  return(p,s)=>{const L=1+s.y*.0115,h=.6+p.m*.06;sp.scale.y=L;const y=top-L;hook.position.y=y-.15;c.scale.set(1,h,1);c.position.y=y-.3-h/2;d.position.y=c.position.y;A.position.set(-.3,y-.3-h/2,0);A.set(-(.5+s.W*.006),'W = '+f(s.W,1)+' N');lm.position.set(-2.55,c.position.y,.6);lm.write(f(p.m,1)+' kg')}},
+ eq:['W = mg','g = 9.81 N kg⁻¹ di permukaan Bumi'],
+ n:['Berat ialah daya graviti yang bertindak pada objek. Berat ialah vektor, unitnya N.','Jisim ialah kuantiti jirim. Jisim ialah skalar, unitnya kg, dan tidak berubah mengikut tempat.','Kekuatan medan graviti ialah daya graviti per unit jisim.'],
+ q:['Angkasawan berjisim 60 kg berada di Bulan, g = 1.62 N kg⁻¹. Berapakah beratnya?',['60 N','97.2 N','588.6 N'],1,'W = mg = (60)(1.62) = 97.2 N.']}
+];
+
+/* ---------- keadaan dan antara muka ---------- */
+const st={i:0,t:0,play:false,slow:false,P:S.map(s=>({...s.p})),ans:{}};
+let view=null,lastMsg,dirty=true;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cur=()=>S[st.i],P=()=>st.P[st.i];
+document.querySelector('nav').innerHTML=S.map((s,i)=>`<a href="#${s.id}" title="${s.t}" aria-label="2.${i+1} ${s.t}">2.${i+1}</a>`).join('');
+
+function refresh(){
+  const s=cur(),p=P(),end=s.end(p);st.t=clamp(st.t,0,end);const a=s.at(p,st.t);
+  s.read(p,a,st.t).forEach(([l,v],i)=>{const d=$('read').children[i]||$('read').appendChild(Object.assign(document.createElement('div'),{innerHTML:'<dt></dt><dd></dd>'}));d.firstChild.textContent=l;d.lastChild.textContent=v});
+  if(a.m!==lastMsg)$('msg').textContent=lastMsg=a.m;
+  $('time').value=st.t/end*1000;$('time').setAttribute('aria-valuetext',f(st.t)+' s');
+  $('play').textContent=st.play?'Jeda':st.t>=end-1e-6?'Ulang':'Main';
+  view?.draw(p,a,st.t);dirty=true}
+function controls(){
+  $('ctl').innerHTML=cur().c.filter(c=>!c.if||c.if(P())).map(c=>c.o
+    ?`<label for="c-${c.k}">${c.l}<select id="c-${c.k}">${Object.entries(c.o).map(([v,l])=>`<option value="${v}"${P()[c.k]===v?' selected':''}>${l}</option>`).join('')}</select></label>`
+    :`<label for="c-${c.k}">${c.l}<output id="o-${c.k}"></output><input id="c-${c.k}" type="range" min="${c.a}" max="${c.b}" step="${c.s}" value="${P()[c.k]}"></label>`).join('');
+  outs()}
+const outs=()=>cur().c.forEach(c=>{const o=$('o-'+c.k);if(o)o.textContent=String(P()[c.k]).replace('-','−')+' '+c.u});
+$('ctl').addEventListener('input',e=>{const c=cur().c.find(c=>'c-'+c.k===e.target.id);
+  if(c.o){P()[c.k]=e.target.value;controls();$('c-'+c.k).focus();view?.build();st.t=0;st.play=!calm}else{P()[c.k]=+e.target.value;outs()}
+  refresh()});
+function quiz(){const[q,o,k,why]=cur().q,a=st.ans[st.i];$('ask').textContent=q;
+  $('opts').innerHTML=o.map((x,i)=>`<button data-i="${i}" class="${a==null?'':i===k&&a===k?'ok':i===a?'no':''}">${x}</button>`).join('');
+  $('fb').textContent=a==null?'':a===k?'Betul. '+why:'Belum tepat. Cuba sekali lagi.'}
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.ans[st.i]=+b.dataset.i;quiz();$('opts').children[b.dataset.i].focus()};
+function show(i){st.i=i;const s=cur();lastMsg=null;
+  document.querySelectorAll('nav a').forEach((a,j)=>j===i?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.querySelector('h1').textContent=s.t;$('lead').textContent=s.lead;
+  $('eq').innerHTML=s.eq.map(x=>`<li>${x}</li>`).join('');$('notes').innerHTML=s.n.map(x=>`<li>${x}</li>`).join('');
+  $('prev').disabled=!i;$('next').disabled=i===S.length-1;controls();quiz();document.querySelector('main').scrollTop=0}
+function go(i){if(i===st.i)return;const dir=i>st.i?1:-1;show(i);st.t=0;st.play=false;refreshText();if(view)view.turn(dir);else refresh()}
+// Semasa helaian diselak, panel sudah menunjukkan bacaan awal eksperimen baharu
+function refreshText(){const d=view;view=null;refresh();view=d}
+$('prev').onclick=()=>location.hash=S[st.i-1].id;$('next').onclick=()=>location.hash=S[st.i+1].id;
+const fromHash=()=>Math.max(0,S.findIndex(s=>'#'+s.id===location.hash));
+addEventListener('hashchange',()=>go(fromHash()));
+$('play').onclick=()=>{if(!st.play&&st.t>=cur().end(P())-1e-6)st.t=0;st.play=!st.play;refresh()};
+$('time').oninput=e=>{st.play=false;st.t=e.target.value/1000*cur().end(P());refresh()};
+$('slow').onclick=()=>{st.slow=!st.slow;$('slow').setAttribute('aria-pressed',st.slow)};
+
+/* ---------- buku pop-up ---------- */
+function open3D(){
+  THREE.ColorManagement.legacyMode=false;
+  const el=$('stage'),r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.outputEncoding=THREE.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+  r.setPixelRatio(Math.min(devicePixelRatio,2));el.prepend(r.domElement);r.domElement.setAttribute('role','img');r.domElement.setAttribute('aria-label','Buku terbuka dengan model eksperimen 3D');
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,200),oc=new THREE.OrbitControls(cam,r.domElement);
+  oc.enablePan=false;oc.minPolarAngle=.2;oc.maxPolarAngle=1.5;oc.target.set(0,1.7,0);oc.addEventListener('change',()=>dirty=true);
+  sc.add(new THREE.HemisphereLight('#ffffff','#d9b24a',.62));
+  const sun=new THREE.DirectionalLight('#fff6e0',.8);sun.position.set(-7,14,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;
+  Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-10,far:40});sc.add(sun);
+  const floor=mesh(sc,new THREE.PlaneGeometry(80,80),new THREE.ShadowMaterial({opacity:.22}),0,-.75,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
+  box(sc,17.2,.14,10.6,RED,0,-.67,.6);for(const x of[-1,1])box(sc,8.3,.55,10,'#efece2',x*4.17,-.3,.6);
+  // Muka surat: tajuk di kiri, rumus di kanan
+  const page=side=>{const T=tex(1024,1230),m=mesh(sc,new THREE.PlaneGeometry(8.3,10),new THREE.MeshStandardMaterial({map:T.t,roughness:.95}),side*4.17,-.015,.6);m.rotation.x=-Math.PI/2;m.castShadow=false;return T},L=page(-1),R=page(1);
+  const paper=(T)=>{T.x.fillStyle='#fbfaf5';T.x.fillRect(0,0,T.w,T.h);T.x.fillStyle=INK};
+  function print(){const s=cur(),a=L.x,b=R.x;paper(L);paper(R);
+    a.font='700 150px "Barlow Condensed","Arial Narrow",sans-serif';a.fillText('2.'+(st.i+1),70,1000);let z=88;do a.font=`700 ${z--}px "Barlow Condensed","Arial Narrow",sans-serif`;while(a.measureText(s.t).width>880);a.fillText(s.t,70,1110);
+    let y=1130-(Math.min(3,s.eq.length)-1)*76;s.eq.slice(0,3).forEach(e=>{let z=62;do b.font=`600 ${z--}px "Barlow Condensed","Arial Narrow",sans-serif`;while(b.measureText(e).width>880);b.fillText(e,80,y);y+=76});
+    L.t.needsUpdate=R.t.needsUpdate=true}
+  const N=20,leafGeo=new THREE.PlaneGeometry(8.2,9.9,N,1),leaf=mesh(sc,leafGeo,new THREE.MeshStandardMaterial({color:'#fbfaf5',side:THREE.DoubleSide,roughness:.95}),0,.02,.6);leaf.visible=false;leaf.frustumCulled=false;
+  function bend(th){const a=leafGeo.attributes.position;let x=0,y=0;for(let i=0;i<=N;i++){if(i){const q=th-Math.sin(th)*.9*(1-i/N);x+=Math.cos(q)*8.2/N;y+=Math.max(0,Math.sin(q))*8.2/N}a.setXYZ(i,x,y,-4.95);a.setXYZ(i+N+1,x,y,4.95)}a.needsUpdate=true;leafGeo.computeVertexNormals()}
+  let g=null,paint=null,flip=null;
+  const drop=()=>{if(!g)return;sc.remove(g);g.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}})};
+  const me={build(){drop();g=group(sc);paint=cur().build(g,P())},draw(p,a,t){paint(p,a,t)},
+    turn(dir){if(calm){flip=null;leaf.visible=false;print();me.build();refresh();return}flip={dir,k:0,half:false}}};
+  const size=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
+    const d=Math.max(21,18/(2*Math.tan(16*Math.PI/180)*cam.aspect)+6);oc.minDistance=8;oc.maxDistance=d*1.6;cam.position.sub(oc.target).setLength(d).add(oc.target);oc.update();dirty=true};
+  cam.position.set(-2.4,15,17);new ResizeObserver(size).observe(el);size();
+  print();me.build();view=me;document.fonts?.ready.then(()=>{print();dirty=true});
+  // Fon tajuk hanya dimuatkan apabila digunakan, jadi minta secara jelas untuk kanvas
+  document.fonts?.load('700 60px "Barlow Condensed"').then(()=>{print();if(!flip)me.build();refresh()}).catch(()=>{});
+  let was=0;
+  r.setAnimationLoop(now=>{const dt=Math.min(.05,(now-was)/1000);was=now;
+    if(flip){flip.k+=dt/1.1;const k=Math.min(1,flip.k),e=k*k*(3-2*k);leaf.visible=k<1;bend((flip.dir>0?e:1-e)*Math.PI);
+      if(k>=.5&&!flip.half){flip.half=true;print();me.build();refresh()}
+      g.scale.y=Math.max(.001,flip.half?(k-.5)*2:1-k*2);dirty=true;if(k>=1){flip=null;st.play=true;refresh()}}
+    else if(st.play){st.t+=dt*(st.slow?.25:1);if(st.t>=cur().end(P()))st.play=false;refresh()}
+    if(dirty){dirty=false;r.render(sc,cam)}});
+}
+
+function start(d){
+  if(d?.P?.length===S.length){d.P.forEach((p,i)=>Object.assign(st.P[i],p));Object.assign(st.ans,d.ans)}
+  show(fromHash());
+  try{open3D();$('wait').remove();st.play=!calm}catch(e){console.error(e);$('wait').textContent='Model 3D tidak dapat dipaparkan pada pelayar ini. Bacaan, nota dan soalan masih boleh digunakan.'}
+  if(calm)st.t=cur().end(P())/2;
+  if(!view){st.t=cur().end(P())/2;$('play').hidden=$('slow').hidden=true}
+  refresh()}
+window.claude?.hot?.snapshot(()=>({P:st.P,ans:st.ans}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+
+/* ---------- semakan fizik ---------- */
+const near=(a,b,m)=>console.assert(Math.abs(a-b)<1e-6,m,a,b);
+near(S[0].at({u:10/5,a:.8},5).s,20,'s = ut + ½at²');near(S[0].at({u:4,a:-2},3).d,5,'jarak selepas berpatah balik');
+near(S[1].at({a1:1,a2:0,a3:-1},9).s,18,'luas graf v–t');near(S[2].land(0,19.62),2,'masa jatuh');
+{const z=S[2].land(1.6,8);near(S[2].drop(1.6,z)[0],8,'jatuh dengan rintangan')}
+for(const type of['kenyal','tak','letup']){const p={type,m1:2,m2:3,u1:3,u2:-1,E:12},a=S[4].at(p,0),b=S[4].at(p,7);near(a.P,b.P,'momentum '+type);if(type==='kenyal')near(a.K,b.K,'tenaga')}
+near(S[5].at({F:20,R:8,m:4},1).a,3,'F = ma');near(S[6].at({T:100,v:15,m:.4},2).F,60,'daya impuls');near(S[7].at({w:'Bulan',m:60},1).W,97.2,'W = mg');
+}
+</script>
+</body>
+</html>
