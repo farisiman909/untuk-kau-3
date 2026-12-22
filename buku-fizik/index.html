@@ -32,6 +32,8 @@ button{font:600 16px/1.2 "Source Serif 4",Georgia,serif;color:inherit;cursor:poi
 #zoom svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #side{display:none!important}
 #credit{position:absolute;top:14px;left:16px;margin:0;padding:7px 14px;border-radius:20px;background:var(--glass);font-size:15px;font-weight:600;pointer-events:none}
+#mus{position:absolute;top:10px;right:14px;width:46px;height:46px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:var(--glass);box-shadow:0 6px 22px rgba(20,30,28,.28)}.night #mus{border-color:rgba(255,255,255,.14)}
+#mus svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#mus[aria-pressed=true] .x{display:none}
 #menu,main{position:absolute;background:var(--sheet);border:1px solid var(--line);box-shadow:0 12px 40px rgba(20,30,28,.35)}
 #menu{left:50%;transform:translateX(-50%);bottom:84px;width:min(420px,calc(100% - 24px));max-height:calc(100% - 110px);overflow:auto;border-radius:14px;padding:8px}
 #menu a{display:flex;gap:14px;align-items:center;min-height:44px;padding:4px 14px;color:inherit;text-decoration:none;border-radius:8px}
@@ -61,6 +63,7 @@ small{display:block;font-size:14px;color:var(--mute);margin-top:20px}
 <body>
 <section id="stage" aria-label="Buku fizik 3D"><p id="wait">Membuka buku…</p></section>
 <p id="credit">Oleh Muhammad Faris Iman</p>
+<button id="mus" aria-label="Muzik latar" title="Muzik latar" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="x" d="M3 3l18 18"/></svg></button>
 <div id="zoom" role="group" aria-label="Zum">
   <button id="zin" aria-label="Zum masuk" title="Zum masuk"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500L20 20M8 10.500h5M10.500 8v5"/></svg></button>
   <button id="zout" aria-label="Zum keluar" title="Zum keluar"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500L20 20M8 10.500h5"/></svg></button>
@@ -390,7 +393,22 @@ $('play').onclick=()=>{if(!st.play&&st.t>=cur().end(P())-1e-6)st.t=0;st.play=!st
 $('time').oninput=e=>{st.play=false;st.t=e.target.value/1000*cur().end(P());refresh()};
 $('slow').onclick=()=>{st.slow=!st.slow;$('slow').setAttribute('aria-pressed',st.slow);$('slow').textContent=st.slow?'Kembali ke kelajuan biasa':'Main pada ¼ kelajuan'};
 /* bunyi: hanya selepas pengguna menyentuh halaman */
-let ac,loud=true;addEventListener('pointerdown',()=>{try{ac||=new AudioContext();ac.resume()}catch{}},true);
+let ac,loud=true;
+// iOS hanya membuka audio pada pointerup/click, bukan pointerdown
+for(const t of['pointerdown','pointerup','click','keydown'])addEventListener(t,()=>{try{ac||=new AudioContext();if(ac.state!=='running'&&!document.hidden)ac.resume();music()}catch{}},true);
+/* muzik latar: empat kord perlahan dengan melodi pentatonik rawak, dijana terus */
+let tune=true,mOut=null,mNext=0,mBar=0;try{tune=localStorage.getItem('muzik')!=='0'}catch{}
+const BAR=3.6,KORD=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]],LAGU=[72,74,76,79,81];
+function nota(m,t,d,v,type,a){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);o.detune.value=Math.random()*8-4;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(mOut);o.start(t);o.stop(t+d+.05)}
+function music(){if(!ac)return;
+  if(!mOut){mOut=ac.createGain();mOut.gain.value=0;const lp=ac.createBiquadFilter(),dl=ac.createDelay(1),fb=ac.createGain();lp.type='lowpass';lp.frequency.value=1700;dl.delayTime.value=.45;fb.gain.value=.32;mOut.connect(lp).connect(ac.destination);lp.connect(dl);dl.connect(fb).connect(dl);fb.connect(ac.destination);
+    setInterval(()=>{if(!tune||ac.state!=='running')return;if(mNext<ac.currentTime)mNext=ac.currentTime+.1;
+      while(mNext<ac.currentTime+1.5){const k=KORD[mBar++%4],t=mNext;k.forEach((m,i)=>nota(m,t+i*.05,BAR+.6,.05,'triangle',.5));nota(k[0]-12,t,BAR*.9,.11,'sine',.06);nota(k[0]-12,t+BAR*.625,BAR*.35,.07,'sine',.06);
+        for(let i=1;i<8;i++)if(Math.random()<.38)nota(LAGU[Math.random()*5|0],t+i*BAR/8,1.3,.055,'sine',.015);mNext+=BAR}},300)}
+  mOut.gain.setTargetAtTime(tune?1.5:0,ac.currentTime,.5)}
+const musBtn=()=>$('mus').setAttribute('aria-pressed',tune);musBtn();
+$('mus').onclick=()=>{tune=!tune;musBtn();try{localStorage.setItem('muzik',tune?'1':'0')}catch{}music()};
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 $('snd').onclick=()=>{loud=!loud;$('snd').setAttribute('aria-pressed',loud)};
 function env(node,v,d){const g=ac.createGain();g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);node.connect(g).connect(ac.destination)}
 function tick(hz){if(!ac||!loud)return;const o=ac.createOscillator();o.type='triangle';o.frequency.value=hz;env(o,.07,.07);o.start();o.stop(ac.currentTime+.08)}
