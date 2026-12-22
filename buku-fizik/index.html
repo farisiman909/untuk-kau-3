@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Buku fizik 3D interaktif</title>
 <meta name="claude:search" content="Buku fizik 3D interaktif Tingkatan 4 KSSM, Bab 2 Daya dan Gerakan I, dalam Bahasa Melayu. Buku terbuka di atas meja dengan radas lakaran dakwat yang timbul dari muka surat, balang cecair berwarna untuk nilai langsung, gelangsar pensel dan kepingan jawapan yang boleh diangkat. Interactive sketchbook physics textbook, force and motion simulator.">
+<meta name="author" content="Muhammad Faris Iman">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap">
 <style>
 :root{color-scheme:light;--ink:#26252b;--glass:rgba(226,231,226,.82);--sheet:#fbfaf6;--soft:#efece3;--line:#cfcabd;--mute:#5d5a55;--acc:#5a1fc4;--red:#b3262e}
@@ -30,6 +31,7 @@ button{font:600 16px/1.2 "Source Serif 4",Georgia,serif;color:inherit;cursor:poi
 #zoom button{width:44px;height:44px;border:0;background:none;border-radius:50%;display:grid;place-items:center}#zoom button:hover{background:rgba(120,125,122,.28)}
 #zoom svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #side{display:none!important}
+#credit{position:absolute;top:14px;left:16px;margin:0;padding:7px 14px;border-radius:20px;background:var(--glass);font-size:15px;font-weight:600;pointer-events:none}
 #menu,main{position:absolute;background:var(--sheet);border:1px solid var(--line);box-shadow:0 12px 40px rgba(20,30,28,.35)}
 #menu{left:50%;transform:translateX(-50%);bottom:84px;width:min(420px,calc(100% - 24px));max-height:calc(100% - 110px);overflow:auto;border-radius:14px;padding:8px}
 #menu a{display:flex;gap:14px;align-items:center;min-height:44px;padding:4px 14px;color:inherit;text-decoration:none;border-radius:8px}
@@ -58,6 +60,7 @@ small{display:block;font-size:14px;color:var(--mute);margin-top:20px}
 </head>
 <body>
 <section id="stage" aria-label="Buku fizik 3D"><p id="wait">Membuka buku…</p></section>
+<p id="credit">Oleh Muhammad Faris Iman</p>
 <div id="zoom" role="group" aria-label="Zum">
   <button id="zin" aria-label="Zum masuk" title="Zum masuk"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500L20 20M8 10.500h5M10.500 8v5"/></svg></button>
   <button id="zout" aria-label="Zum keluar" title="Zum keluar"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500L20 20M8 10.500h5"/></svg></button>
@@ -74,6 +77,7 @@ small{display:block;font-size:14px;color:var(--mute);margin-top:20px}
   <h2>Rumus</h2><ul id="eq"></ul>
   <h2>Ingat</h2><ul id="notes"></ul>
   <h2>Ramal</h2><p id="ask"></p><div id="opts"></div><p id="fb" role="status"></p>
+  <small>Dihasilkan oleh Muhammad Faris Iman.</small>
   <small>Fizik Tingkatan 4 KSSM, Bab 2: Daya dan Gerakan I. Pada telefon, seret dengan satu jari untuk menggeser halaman dan cubit dengan dua jari untuk zum. Pusingkan dua jari untuk memusingkan buku. Pada komputer, seret meja untuk mengubah sudut dan skrol untuk zum. Saiz objek tidak mengikut skala.</small>
 </main>
 <nav id="menu" hidden aria-label="Kandungan"></nav>
